@@ -1,0 +1,14 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Trips Board · FleetFlow{% endblock %}
+{% block page_title %}Trips Board{% endblock %}
+{% block page_subtitle %}Dispatch aur trip status{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('dispatch.new_trip') }}" class="rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 shadow-sm">+ New Trip</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+{% include "dispatch/_columns.html" %}
+{% endblock %}

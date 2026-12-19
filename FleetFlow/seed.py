@@ -1,7 +1,7 @@
 ﻿from datetime import date, timedelta
 from app import create_app
 from app.extensions import db
-from app.models import Truck, Driver, Trip, Expense
+from app.models import Truck, Driver, Trip, TripEvent, Expense
 
 app = create_app()
 
@@ -59,6 +59,15 @@ with app.app_context():
     db.session.add_all(trips)
     db.session.flush()
 
+    for trip in trips:
+        db.session.add(TripEvent(trip_id=trip.id, status="pending"))
+        if trip.status in ("assigned", "in_transit", "delivered"):
+            db.session.add(TripEvent(trip_id=trip.id, status="assigned"))
+        if trip.status in ("in_transit", "delivered"):
+            db.session.add(TripEvent(trip_id=trip.id, status="in_transit"))
+        if trip.status == "delivered":
+            db.session.add(TripEvent(trip_id=trip.id, status="delivered"))
+
     expenses = [
         Expense(category="fuel",        amount=18500, truck_id=trucks[0].id, trip_id=trips[0].id, expense_date=today),
         Expense(category="toll",        amount=6200,  truck_id=trucks[1].id, trip_id=trips[1].id, expense_date=today),
@@ -70,4 +79,5 @@ with app.app_context():
     db.session.commit()
 
     print(f"Seeded: {Truck.query.count()} trucks, {Driver.query.count()} drivers, "
-          f"{Trip.query.count()} trips, {Expense.query.count()} expenses.")
+          f"{Trip.query.count()} trips, {TripEvent.query.count()} events, "
+          f"{Expense.query.count()} expenses.")

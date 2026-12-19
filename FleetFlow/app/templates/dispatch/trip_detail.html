@@ -1,0 +1,45 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Trip {{ trip.code }} · FleetFlow{% endblock %}
+{% block page_title %}Trip {{ trip.code }}{% endblock %}
+{% block page_subtitle %}{{ trip.origin }} → {{ trip.destination }}{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('dispatch.board') }}" class="rounded-2xl border border-line bg-white text-ink text-sm font-semibold px-5 py-2.5">Back</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <section class="bg-white border border-line rounded-2xl p-6 lg:col-span-2">
+        <h2 class="font-bold mb-4">Details</h2>
+        <dl class="text-sm space-y-3">
+            <div class="flex justify-between"><dt class="text-muted">Container</dt><dd class="font-semibold">{{ trip.container_code or "—" }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Truck</dt><dd>{{ trip.truck.plate if trip.truck else "Not assigned" }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Driver</dt><dd>{{ trip.driver.name if trip.driver else "Not assigned" }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Revenue</dt><dd>Rs {{ "%.0f"|format(trip.revenue or 0) }}</dd></div>
+            <div class="flex justify-between items-center"><dt class="text-muted">Status</dt><dd>{% with status=trip.status %}{% include "partials/_status_badge.html" %}{% endwith %}</dd></div>
+        </dl>
+    </section>
+
+    <section class="bg-white border border-line rounded-2xl p-6">
+        <h2 class="font-bold mb-4">Timeline</h2>
+        {% if events %}
+            <ol class="space-y-3 text-sm">
+                {% for e in events %}
+                <li class="flex items-start gap-3">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                    <div>
+                        <div class="font-semibold">{{ e.status|replace('_',' ')|title }}</div>
+                        <div class="text-xs text-muted">{{ e.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="text-sm text-muted">Koi event nahi.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

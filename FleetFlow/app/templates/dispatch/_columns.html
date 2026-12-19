@@ -1,0 +1,18 @@
+﻿<div id="board-columns" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    {% for status in statuses %}
+    <div class="bg-white rounded-2xl border border-line p-4 min-h-[120px]">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-semibold">{{ status|replace('_', ' ')|title }}</span>
+            <span class="text-xs text-muted">{{ columns[status]|length }}</span>
+        </div>
+        <div class="space-y-3">
+            {% for trip in columns[status] %}
+                {% include "dispatch/_trip_card.html" %}
+            {% endfor %}
+            {% if not columns[status] %}
+                <p class="text-xs text-muted">Koi trip nahi.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>

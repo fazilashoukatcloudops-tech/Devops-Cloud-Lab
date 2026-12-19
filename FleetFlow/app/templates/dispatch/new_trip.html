@@ -1,0 +1,52 @@
+﻿{% extends "base.html" %}
+
+{% block title %}New Trip · FleetFlow{% endblock %}
+{% block page_title %}New Trip{% endblock %}
+{% block page_subtitle %}Route, container aur available truck/driver chuno{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('dispatch.board') }}" class="rounded-2xl border border-line bg-white text-ink text-sm font-semibold px-5 py-2.5">Cancel</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<form method="post" class="bg-white border border-line rounded-2xl p-6 max-w-lg space-y-4">
+    {{ form.hidden_tag() }}
+
+    <div>
+        <label class="text-sm font-medium block mb-1">Origin</label>
+        {{ form.origin(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary") }}
+        {% if form.origin.errors %}<p class="text-xs text-danger mt-1">{{ form.origin.errors[0] }}</p>{% endif %}
+    </div>
+
+    <div>
+        <label class="text-sm font-medium block mb-1">Destination</label>
+        {{ form.destination(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary") }}
+        {% if form.destination.errors %}<p class="text-xs text-danger mt-1">{{ form.destination.errors[0] }}</p>{% endif %}
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label class="text-sm font-medium block mb-1">Container</label>
+            {{ form.container_code(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary uppercase") }}
+        </div>
+        <div>
+            <label class="text-sm font-medium block mb-1">Revenue (Rs)</label>
+            {{ form.revenue(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary") }}
+        </div>
+    </div>
+
+    <div>
+        <label class="text-sm font-medium block mb-1">Truck (available)</label>
+        {{ form.truck_id(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary bg-white") }}
+    </div>
+
+    <div>
+        <label class="text-sm font-medium block mb-1">Driver (available)</label>
+        {{ form.driver_id(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary bg-white") }}
+    </div>
+
+    {{ form.submit(class="rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 cursor-pointer") }}
+</form>
+{% endblock %}

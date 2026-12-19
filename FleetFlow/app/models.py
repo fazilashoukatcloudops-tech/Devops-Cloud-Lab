@@ -40,6 +40,17 @@ class Trip(db.Model):
     driver = db.relationship("Driver", backref="trips")
 
 
+class TripEvent(db.Model):
+    __tablename__ = "trip_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    trip_id = db.Column(db.Integer, db.ForeignKey("trips.id"), nullable=False)
+    status = db.Column(db.String(20), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    trip = db.relationship("Trip", backref="events")
+
+
 class Expense(db.Model):
     __tablename__ = "expenses"
 

@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -106,5 +107,11 @@
         {% block content %}{% endblock %}
     </main>
 </div>
+
+<script>
+    document.addEventListener('htmx:configRequest', function (e) {
+        e.detail.headers['X-CSRFToken'] = '{{ csrf_token() }}';
+    });
+</script>
 </body>
 </html>
