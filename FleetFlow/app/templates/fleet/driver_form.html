@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+
+{% block title %}New Driver · FleetFlow{% endblock %}
+{% block page_title %}New Driver{% endblock %}
+{% block page_subtitle %}Fleet mein naya driver add karo{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('fleet.drivers') }}" class="rounded-2xl border border-line bg-white text-ink text-sm font-semibold px-5 py-2.5">Cancel</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<form method="post" class="bg-white border border-line rounded-2xl p-6 max-w-lg space-y-4">
+    {{ form.hidden_tag() }}
+
+    <div>
+        <label class="text-sm font-medium block mb-1">Name</label>
+        {{ form.name(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary") }}
+        {% if form.name.errors %}<p class="text-xs text-danger mt-1">{{ form.name.errors[0] }}</p>{% endif %}
+    </div>
+
+    <div>
+        <label class="text-sm font-medium block mb-1">License no</label>
+        {{ form.license_no(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary uppercase") }}
+        {% if form.license_no.errors %}<p class="text-xs text-danger mt-1">{{ form.license_no.errors[0] }}</p>{% endif %}
+    </div>
+
+    <div>
+        <label class="text-sm font-medium block mb-1">Status</label>
+        {{ form.status(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary bg-white") }}
+    </div>
+
+    {{ form.submit(class="rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 cursor-pointer") }}
+</form>
+{% endblock %}

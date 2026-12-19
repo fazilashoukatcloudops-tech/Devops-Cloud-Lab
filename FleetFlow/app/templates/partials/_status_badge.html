@@ -1,7 +1,15 @@
-﻿<span class="inline-flex items-center justify-center text-xs font-semibold px-3 py-1 rounded-full
-    {% if status == 'delivered' %}bg-green-100 text-success
-    {% elif status == 'in_transit' %}bg-primary-light text-primary
-    {% elif status == 'pending' %}bg-gray-100 text-muted
-    {% else %}bg-yellow-100 text-warning{% endif %}">
-    {{ label or status|replace('_', ' ')|title }}
+﻿{% set s = (status or '')|lower %}
+{% set _map = {
+    'delivered':   ('bg-green-100 text-success', 'Delivered'),
+    'available':   ('bg-green-100 text-success', 'Available'),
+    'in_transit':  ('bg-primary-light text-primary', 'In transit'),
+    'on_trip':     ('bg-primary-light text-primary', 'On trip'),
+    'busy':        ('bg-primary-light text-primary', 'Busy'),
+    'assigned':    ('bg-primary-light text-primary', 'Assigned'),
+    'pending':     ('bg-gray-100 text-muted', 'Pending'),
+    'maintenance': ('bg-yellow-100 text-warning', 'Maintenance'),
+} %}
+{% set _cls, _lbl = _map.get(s, ('bg-gray-100 text-muted', (status or 'Unknown')|replace('_',' ')|title)) %}
+<span class="inline-flex items-center justify-center text-xs font-semibold px-3 py-1 rounded-full {{ _cls }}">
+    {{ label if label is defined and label else _lbl }}
 </span>

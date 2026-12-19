@@ -1,0 +1,43 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Drivers · FleetFlow{% endblock %}
+{% block page_title %}Drivers{% endblock %}
+{% block page_subtitle %}Drivers aur un ka status{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('fleet.trucks') }}" class="rounded-2xl border border-line bg-white text-ink text-sm font-semibold px-5 py-2.5">Trucks</a>
+<a href="{{ url_for('fleet.new_driver') }}" class="rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 shadow-sm">+ New Driver</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<section class="bg-white border border-line rounded-2xl p-6">
+    {% if drivers %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs text-muted border-b border-line">
+                    <th class="py-2 pr-4 font-medium">NAME</th>
+                    <th class="py-2 pr-4 font-medium">LICENSE</th>
+                    <th class="py-2 pr-2 font-medium">STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in drivers %}
+                <tr class="border-b border-line last:border-0">
+                    <td class="py-3 pr-4 font-semibold">{{ d.name }}</td>
+                    <td class="py-3 pr-4 text-muted">{{ d.license_no }}</td>
+                    <td class="py-3 pr-2">
+                        {% with status=d.status %}{% include "partials/_status_badge.html" %}{% endwith %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-muted">Koi driver nahi mila.</p>
+    {% endif %}
+</section>
+{% endblock %}

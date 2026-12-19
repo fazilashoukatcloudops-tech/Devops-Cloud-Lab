@@ -1,0 +1,37 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Truck {{ truck.plate }} · FleetFlow{% endblock %}
+{% block page_title %}Truck {{ truck.plate }}{% endblock %}
+{% block page_subtitle %}Capacity {{ truck.capacity_tons }} tons{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('fleet.trucks') }}" class="rounded-2xl border border-line bg-white text-ink text-sm font-semibold px-5 py-2.5">Back</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <section class="bg-white border border-line rounded-2xl p-6">
+        <h2 class="font-bold mb-4">Details</h2>
+        <dl class="text-sm space-y-3">
+            <div class="flex justify-between"><dt class="text-muted">Plate</dt><dd class="font-semibold">{{ truck.plate }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Capacity</dt><dd>{{ truck.capacity_tons }} tons</dd></div>
+            <div class="flex justify-between items-center"><dt class="text-muted">Status</dt><dd>{% with status=truck.status %}{% include "partials/_status_badge.html" %}{% endwith %}</dd></div>
+        </dl>
+    </section>
+
+    <section class="bg-white border border-line rounded-2xl p-6">
+        <h2 class="font-bold mb-4">Current trip</h2>
+        {% if current_trip %}
+            <div class="text-sm space-y-2">
+                <div class="font-semibold">{{ current_trip.code }}</div>
+                <div class="text-muted">{{ current_trip.origin }} → {{ current_trip.destination }}</div>
+                <div>{% with status=current_trip.status %}{% include "partials/_status_badge.html" %}{% endwith %}</div>
+            </div>
+        {% else %}
+            <p class="text-sm text-muted">Koi active trip nahi.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

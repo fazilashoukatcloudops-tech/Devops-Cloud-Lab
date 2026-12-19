@@ -5,22 +5,143 @@
 {% block page_subtitle %}Aaj ka fleet overview{% endblock %}
 
 {% block content %}
+{# ---- KPI row ---- #}
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    {% with label="Active trucks", value="24", change="+3 adj", change_positive=true %}
-        {% include "partials/_kpi_card.html" %}
-    {% endwith %}
-    {% with label="Trips today", value="18", change="+12%", change_positive=true %}
-        {% include "partials/_kpi_card.html" %}
-    {% endwith %}
-    {% with label="On-time delivery", value="92%", change="-1.5%", change_positive=false %}
-        {% include "partials/_kpi_card.html" %}
-    {% endwith %}
-    {% with label="Cost this month", value="Rs 4.8M", change="+6%", change_positive=true %}
-        {% include "partials/_kpi_card.html" %}
-    {% endwith %}
+    {% for kpi in kpis %}
+        {% with label=kpi.label, value=kpi.value, change=kpi.change, change_positive=kpi.positive %}
+            {% include "partials/_kpi_card.html" %}
+        {% endwith %}
+    {% endfor %}
 </div>
 
-<div class="bg-white rounded-2xl p-6 border border-line text-sm text-muted">
-    Chart aur recent trips table agle din mein add honge.
+{# ---- Hero + Chart ---- #}
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
+
+    {# Hero container card (2/5 width) #}
+    <section class="lg:col-span-2 rounded-2xl bg-primary text-white p-6 flex flex-col justify-between min-h-[220px]">
+        <div>
+            <div class="text-[11px] tracking-wider opacity-80 font-semibold">ACTIVE CONTAINER</div>
+            <div class="text-3xl font-extrabold mt-1">{{ hero.code }}</div>
+            <div class="text-sm opacity-90 mt-1">{{ hero.route }}</div>
+        </div>
+
+        {# simple truck illustration #}
+        <div class="my-3">
+            <svg viewBox="0 0 320 100" class="w-full h-auto">
+                <rect x="10"  y="15" width="220" height="55" rx="4" fill="#ffffff" opacity="0.95"/>
+                <line x1="50"  y1="15" x2="50"  y2="70" stroke="#F2591F" stroke-width="2"/>
+                <line x1="90"  y1="15" x2="90"  y2="70" stroke="#F2591F" stroke-width="2"/>
+                <line x1="130" y1="15" x2="130" y2="70" stroke="#F2591F" stroke-width="2"/>
+                <line x1="170" y1="15" x2="170" y2="70" stroke="#F2591F" stroke-width="2"/>
+                <rect x="230" y="35" width="70" height="35" rx="4" fill="#0f1115"/>
+                <rect x="255" y="42" width="30" height="14" rx="2" fill="#ffffff" opacity="0.6"/>
+                <rect x="10"  y="70" width="290" height="10" rx="2" fill="#0f1115"/>
+                <circle cx="70"  cy="85" r="9" fill="#0f1115"/>
+                <circle cx="70"  cy="85" r="4" fill="#ffffff"/>
+                <circle cx="160" cy="85" r="9" fill="#0f1115"/>
+                <circle cx="160" cy="85" r="4" fill="#ffffff"/>
+                <circle cx="255" cy="85" r="9" fill="#0f1115"/>
+                <circle cx="255" cy="85" r="4" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <div class="flex items-center justify-between">
+            {% with status='in_transit', label=hero.status %}
+                {% include "partials/_status_badge.html" %}
+            {% endwith %}
+        </div>
+    </section>
+
+    {# Weekly trips chart (3/5 width) #}
+    <section class="lg:col-span-3 rounded-2xl bg-white border border-line p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-base">Trips this week</h2>
+            <span class="text-xs text-muted">Mon – Sun</span>
+        </div>
+        <div class="relative h-[180px]">
+            <canvas id="weeklyTripsChart"></canvas>
+        </div>
+    </section>
 </div>
+
+{# ---- Recent trips table ---- #}
+<section class="rounded-2xl bg-white border border-line p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-base">Recent trips</h2>
+        <a href="#" class="text-xs font-semibold text-primary">View all</a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs text-muted border-b border-line">
+                    <th class="py-2 pr-4 font-medium">TRIP</th>
+                    <th class="py-2 pr-4 font-medium">ROUTE</th>
+                    <th class="py-2 pr-4 font-medium">TRUCK</th>
+                    <th class="py-2 pr-4 font-medium">DRIVER</th>
+                    <th class="py-2 pr-2 font-medium">STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trip in recent_trips %}
+                <tr class="border-b border-line last:border-0">
+                    <td class="py-3 pr-4 font-semibold">{{ trip.code }}</td>
+                    <td class="py-3 pr-4">{{ trip.route }}</td>
+                    <td class="py-3 pr-4 text-muted">{{ trip.truck }}</td>
+                    <td class="py-3 pr-4 text-muted">{{ trip.driver }}</td>
+                    <td class="py-3 pr-2">
+                        {% with status=trip.status %}
+                            {% include "partials/_status_badge.html" %}
+                        {% endwith %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{# ---- Chart.js ---- #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('weeklyTripsChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 180);
+    grad.addColorStop(0, 'rgba(242, 89, 31, 0.35)');
+    grad.addColorStop(1, 'rgba(242, 89, 31, 0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ weekly_trips.labels | tojson }},
+            datasets: [{
+                data: {{ weekly_trips.data | tojson }},
+                borderColor: '#F2591F',
+                backgroundColor: grad,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#F2591F',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#6B7280', font: { size: 11 } },
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#E3E5E9' },
+                    ticks: { color: '#6B7280', font: { size: 11 }, stepSize: 10 },
+                },
+            },
+        },
+    });
+</script>
 {% endblock %}
