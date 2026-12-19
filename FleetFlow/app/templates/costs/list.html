@@ -1,0 +1,152 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Costs & Analytics · FleetFlow{% endblock %}
+{% block page_title %}Costs &amp; Analytics{% endblock %}
+{% block page_subtitle %}Kharcha, revenue aur margin{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('costs.new_cost') }}" class="rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 shadow-sm">+ Add Expense</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    {% for kpi in kpis %}
+        {% with label=kpi.label, value=kpi.value, change=kpi.change, change_positive=kpi.positive %}
+            {% include "partials/_kpi_card.html" %}
+        {% endwith %}
+    {% endfor %}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+    <section class="bg-white border border-line rounded-2xl p-6">
+        <h2 class="font-bold text-base mb-4">Cost per truck</h2>
+        <div class="relative h-[200px]">
+            <canvas id="truckChart"></canvas>
+        </div>
+    </section>
+
+    <section class="bg-white border border-line rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-base">Monthly cost (Rs)</h2>
+            <span class="text-xs text-muted">Last 6 months</span>
+        </div>
+        <div class="relative h-[200px]">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </section>
+</div>
+
+<section class="bg-white border border-line rounded-2xl p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-base">Recent expenses</h2>
+        <a href="{{ url_for('costs.export_csv') }}" download class="text-xs font-semibold text-primary">Export CSV</a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs text-muted border-b border-line">
+                    <th class="py-2 pr-4 font-medium">DATE</th>
+                    <th class="py-2 pr-4 font-medium">CATEGORY</th>
+                    <th class="py-2 pr-4 font-medium">TRUCK</th>
+                    <th class="py-2 pr-4 font-medium">TRIP</th>
+                    <th class="py-2 pr-2 font-medium text-right">AMOUNT</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr class="border-b border-line last:border-0">
+                    <td class="py-3 pr-4 text-muted">{{ e.expense_date.strftime('%d %b') if e.expense_date else "—" }}</td>
+                    <td class="py-3 pr-4">{{ e.category|title }}</td>
+                    <td class="py-3 pr-4 text-muted">{{ e.truck.plate if e.truck else "—" }}</td>
+                    <td class="py-3 pr-4 text-muted">{{ e.trip.code if e.trip else "—" }}</td>
+                    <td class="py-3 pr-2 text-right font-semibold">Rs {{ "{:,.0f}".format(e.amount) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="py-3 text-sm text-muted">Koi expense nahi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const truckData = {{ truck_chart | tojson }};
+    const monthlyData = {{ monthly_chart | tojson }};
+
+    // Bar: cost per truck
+    const truckEl = document.getElementById('truckChart').getContext('2d');
+    const maxTruck = Math.max(...truckData.data, 1);
+    new Chart(truckEl, {
+        type: 'bar',
+        data: {
+            labels: truckData.labels,
+            datasets: [{
+                data: truckData.data,
+                backgroundColor: truckData.data.map(v => v === maxTruck ? '#F2591F' : '#FFE9DF'),
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 11 } } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#E3E5E9' },
+                    ticks: {
+                        color: '#6B7280', font: { size: 11 },
+                        callback: v => 'Rs ' + (v / 1000) + 'K'
+                    }
+                }
+            }
+        }
+    });
+
+    // Line: monthly cost
+    const mEl = document.getElementById('monthlyChart').getContext('2d');
+    const grad = mEl.createLinearGradient(0, 0, 0, 200);
+    grad.addColorStop(0, 'rgba(242, 89, 31, 0.35)');
+    grad.addColorStop(1, 'rgba(242, 89, 31, 0)');
+    new Chart(mEl, {
+        type: 'line',
+        data: {
+            labels: monthlyData.labels,
+            datasets: [{
+                data: monthlyData.data,
+                borderColor: '#F2591F',
+                backgroundColor: grad,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#F2591F',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 11 } } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#E3E5E9' },
+                    ticks: {
+                        color: '#6B7280', font: { size: 11 },
+                        callback: v => 'Rs ' + (v / 1000) + 'K'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

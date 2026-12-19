@@ -1,0 +1,59 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Margin Report · FleetFlow{% endblock %}
+{% block page_title %}Margin Report{% endblock %}
+{% block page_subtitle %}Har trip ka revenue, cost aur margin{% endblock %}
+
+{% block page_action %}
+<a href="{{ url_for('costs.list_costs') }}" class="rounded-2xl border border-line bg-white text-ink text-sm font-semibold px-5 py-2.5">Back to Costs</a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_flash.html" %}
+
+<section class="bg-white border border-line rounded-2xl p-6 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+            <div class="text-xs text-muted">Total revenue</div>
+            <div class="text-2xl font-bold mt-1">Rs {{ "{:,.0f}".format(total_revenue) }}</div>
+        </div>
+        <div>
+            <div class="text-xs text-muted">Total cost</div>
+            <div class="text-2xl font-bold mt-1">Rs {{ "{:,.0f}".format(total_cost) }}</div>
+        </div>
+        <div>
+            <div class="text-xs text-muted">Net margin</div>
+            <div class="text-2xl font-bold mt-1">Rs {{ "{:,.0f}".format(total_margin) }} <span class="text-sm text-muted">({{ "%.1f"|format(total_pct) }}%)</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white border border-line rounded-2xl p-6">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs text-muted border-b border-line">
+                    <th class="py-2 pr-4 font-medium">TRIP</th>
+                    <th class="py-2 pr-4 font-medium">ROUTE</th>
+                    <th class="py-2 pr-4 font-medium text-right">REVENUE</th>
+                    <th class="py-2 pr-4 font-medium text-right">COST</th>
+                    <th class="py-2 pr-4 font-medium text-right">MARGIN</th>
+                    <th class="py-2 pr-2 font-medium text-right">%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr class="border-b border-line last:border-0">
+                    <td class="py-3 pr-4 font-semibold">{{ r.trip.code }}</td>
+                    <td class="py-3 pr-4 text-muted">{{ r.trip.origin }} → {{ r.trip.destination }}</td>
+                    <td class="py-3 pr-4 text-right">Rs {{ "{:,.0f}".format(r.trip.revenue or 0) }}</td>
+                    <td class="py-3 pr-4 text-right text-muted">Rs {{ "{:,.0f}".format(r.cost) }}</td>
+                    <td class="py-3 pr-4 text-right font-semibold {{ 'text-success' if r.margin >= 0 else 'text-danger' }}">Rs {{ "{:,.0f}".format(r.margin) }}</td>
+                    <td class="py-3 pr-2 text-right text-xs {{ 'text-success' if r.pct >= 0 else 'text-danger' }}">{{ "%.1f"|format(r.pct) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
