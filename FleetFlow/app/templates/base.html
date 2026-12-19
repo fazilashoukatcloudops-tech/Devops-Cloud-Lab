@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FleetFlow{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        primary: { DEFAULT: '#F2591F', dark: '#D94A12', light: '#FFE9DF' },
+                        surface: '#F3F4F6',
+                        ink: '#14161A',
+                        muted: '#6B7280',
+                        line: '#E3E5E9',
+                        success: '#16A34A',
+                        warning: '#F59E0B',
+                        danger: '#DC2626'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-ink font-sans antialiased">
+
+{% set ep = request.endpoint or '' %}
+<div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 shrink-0 bg-white border-r border-line p-5 flex flex-col">
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center text-white font-bold">F</div>
+            <span class="font-bold text-lg">FleetFlow</span>
+        </div>
+
+        <div class="text-[11px] font-semibold tracking-wider text-muted mb-3">MENU</div>
+        <nav class="space-y-1">
+            <a href="{{ url_for('fleet.dashboard') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ 'bg-primary-light text-primary font-semibold' if ep == 'fleet.dashboard' else 'text-muted hover:bg-surface' }}">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm {{ 'bg-primary text-white' if ep == 'fleet.dashboard' else 'bg-gray-200' }}">D</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('fleet.trucks') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ 'bg-primary-light text-primary font-semibold' if ep in ('fleet.trucks', 'fleet.drivers') else 'text-muted hover:bg-surface' }}">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm {{ 'bg-primary text-white' if ep in ('fleet.trucks', 'fleet.drivers') else 'bg-gray-200' }}">F</span>
+                <span>Fleet</span>
+            </a>
+            <a href="{{ url_for('dispatch.board') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ 'bg-primary-light text-primary font-semibold' if request.blueprint == 'dispatch' else 'text-muted hover:bg-surface' }}">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm {{ 'bg-primary text-white' if request.blueprint == 'dispatch' else 'bg-gray-200' }}">T</span>
+                <span>Trips</span>
+            </a>
+            <a href="{{ url_for('costs.list_costs') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ 'bg-primary-light text-primary font-semibold' if request.blueprint == 'costs' else 'text-muted hover:bg-surface' }}">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm {{ 'bg-primary text-white' if request.blueprint == 'costs' else 'bg-gray-200' }}">C</span>
+                <span>Costs</span>
+            </a>
+        </nav>
+
+        <div class="text-[11px] font-semibold tracking-wider text-muted mt-8 mb-3">MODULES</div>
+        <ol class="space-y-2 text-xs text-muted pl-1">
+            <li>1. Fleet &amp; Tracking</li>
+            <li>2. Dispatch &amp; Trips</li>
+            <li>3. Costs &amp; Analytics</li>
+        </ol>
+
+        <div class="mt-auto flex items-center gap-3 pt-5 border-t border-line">
+            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-muted text-sm">AR</div>
+            <div class="leading-tight">
+                <div class="font-semibold text-sm">Ali Raza</div>
+                <div class="text-xs text-muted">Dispatcher</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-6 lg:p-8">
+        <header class="flex items-start justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold">{% block page_title %}Dashboard{% endblock %}</h1>
+                <p class="text-sm text-muted mt-1">{% block page_subtitle %}Aaj ka fleet overview{% endblock %}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 bg-white border border-line rounded-2xl px-4 py-2.5 w-64">
+                    <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+                    <input type="text" placeholder="Search trucks, trips..." class="outline-none text-sm w-full bg-transparent">
+                </div>
+                {% block page_action %}
+                <a href="{{ url_for('dispatch.new_trip') }}" class="rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 shadow-sm">+ New Trip</a>
+                {% endblock %}
+            </div>
+        </header>
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

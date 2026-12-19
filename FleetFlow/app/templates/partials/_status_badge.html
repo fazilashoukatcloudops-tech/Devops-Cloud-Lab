@@ -1,0 +1,7 @@
+﻿<span class="inline-flex items-center justify-center text-xs font-semibold px-3 py-1 rounded-full
+    {% if status == 'delivered' %}bg-green-100 text-success
+    {% elif status == 'in_transit' %}bg-primary-light text-primary
+    {% elif status == 'pending' %}bg-gray-100 text-muted
+    {% else %}bg-yellow-100 text-warning{% endif %}">
+    {{ label or status|replace('_', ' ')|title }}
+</span>

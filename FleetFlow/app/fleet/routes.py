@@ -1,9 +1,10 @@
-﻿from . import fleet_bp
+﻿from flask import render_template
+from . import fleet_bp
 
 
 @fleet_bp.get("/")
 def dashboard():
-    return "FleetFlow Dashboard — coming soon"
+    return render_template("fleet/dashboard.html")
 
 
 @fleet_bp.get("/trucks")

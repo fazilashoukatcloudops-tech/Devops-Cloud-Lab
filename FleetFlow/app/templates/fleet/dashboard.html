@@ -1,0 +1,26 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard · FleetFlow{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Aaj ka fleet overview{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    {% with label="Active trucks", value="24", change="+3 adj", change_positive=true %}
+        {% include "partials/_kpi_card.html" %}
+    {% endwith %}
+    {% with label="Trips today", value="18", change="+12%", change_positive=true %}
+        {% include "partials/_kpi_card.html" %}
+    {% endwith %}
+    {% with label="On-time delivery", value="92%", change="-1.5%", change_positive=false %}
+        {% include "partials/_kpi_card.html" %}
+    {% endwith %}
+    {% with label="Cost this month", value="Rs 4.8M", change="+6%", change_positive=true %}
+        {% include "partials/_kpi_card.html" %}
+    {% endwith %}
+</div>
+
+<div class="bg-white rounded-2xl p-6 border border-line text-sm text-muted">
+    Chart aur recent trips table agle din mein add honge.
+</div>
+{% endblock %}
