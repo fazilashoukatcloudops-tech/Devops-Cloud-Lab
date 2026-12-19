@@ -1,13 +1,24 @@
 ﻿from datetime import date, timedelta
 from app import create_app
 from app.extensions import db
-from app.models import Truck, Driver, Trip, TripEvent, Expense
+from app.models import User, Truck, Driver, Trip, TripEvent, Expense
 
 app = create_app()
 
 with app.app_context():
+    # Users — idempotent
+    if not User.query.filter_by(username="admin").first():
+        admin = User(username="admin", role="admin")
+        admin.set_password("admin123")
+        db.session.add(admin)
+        db.session.commit()
+        print("Admin user created: admin / admin123")
+    else:
+        print("Admin user already exists.")
+
+    # Rest — skip if already seeded
     if Truck.query.count() > 0:
-        print("DB already seeded. Skip.")
+        print("Rest of DB already seeded. Skip.")
         raise SystemExit(0)
 
     trucks = [

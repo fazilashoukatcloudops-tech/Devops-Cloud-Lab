@@ -1,10 +1,27 @@
 ﻿from datetime import datetime, date
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
 from app.extensions import db
+
+
+class User(UserMixin, db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), default="dispatcher")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def set_password(self, pw):
+        self.password_hash = generate_password_hash(pw)
+
+    def check_password(self, pw):
+        return check_password_hash(self.password_hash, pw)
 
 
 class Truck(db.Model):
     __tablename__ = "trucks"
-
     id = db.Column(db.Integer, primary_key=True)
     plate = db.Column(db.String(20), unique=True, nullable=False)
     capacity_tons = db.Column(db.Integer, default=20)
@@ -14,7 +31,6 @@ class Truck(db.Model):
 
 class Driver(db.Model):
     __tablename__ = "drivers"
-
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), nullable=False)
     license_no = db.Column(db.String(40), unique=True, nullable=False)
@@ -24,7 +40,6 @@ class Driver(db.Model):
 
 class Trip(db.Model):
     __tablename__ = "trips"
-
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(20), unique=True, nullable=False)
     origin = db.Column(db.String(80), nullable=False)
@@ -42,7 +57,6 @@ class Trip(db.Model):
 
 class TripEvent(db.Model):
     __tablename__ = "trip_events"
-
     id = db.Column(db.Integer, primary_key=True)
     trip_id = db.Column(db.Integer, db.ForeignKey("trips.id"), nullable=False)
     status = db.Column(db.String(20), nullable=False)
@@ -53,7 +67,6 @@ class TripEvent(db.Model):
 
 class Expense(db.Model):
     __tablename__ = "expenses"
-
     id = db.Column(db.Integer, primary_key=True)
     category = db.Column(db.String(20), nullable=False)
     amount = db.Column(db.Float, nullable=False)

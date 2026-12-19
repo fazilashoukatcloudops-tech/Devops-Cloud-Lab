@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in · FleetFlow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        primary: { DEFAULT: '#F2591F', dark: '#D94A12', light: '#FFE9DF' },
+                        surface: '#F3F4F6',
+                        ink: '#14161A',
+                        muted: '#6B7280',
+                        line: '#E3E5E9',
+                        success: '#16A34A',
+                        warning: '#F59E0B',
+                        danger: '#DC2626'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-ink font-sans antialiased min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white border border-line rounded-2xl p-8 w-full max-w-sm shadow-sm">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center text-white font-bold">F</div>
+            <span class="font-bold text-lg">FleetFlow</span>
+        </div>
+
+        <h1 class="text-xl font-bold mb-1">Sign in</h1>
+        <p class="text-sm text-muted mb-5">Login karo FleetFlow use karne ke liye</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2 mb-4">
+                    {% for category, msg in messages %}
+                        <div class="rounded-xl px-4 py-3 text-sm font-medium
+                            {{ 'bg-green-50 text-success border border-green-200' if category == 'success' else 'bg-red-50 text-danger border border-red-200' }}">
+                            {{ msg }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" class="space-y-4">
+            {{ form.hidden_tag() }}
+
+            <div>
+                <label class="text-sm font-medium block mb-1">Username</label>
+                {{ form.username(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary", autofocus=true) }}
+                {% if form.username.errors %}<p class="text-xs text-danger mt-1">{{ form.username.errors[0] }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="text-sm font-medium block mb-1">Password</label>
+                {{ form.password(class="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-primary") }}
+                {% if form.password.errors %}<p class="text-xs text-danger mt-1">{{ form.password.errors[0] }}</p>{% endif %}
+            </div>
+
+            {{ form.submit(class="w-full rounded-2xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm px-5 py-2.5 cursor-pointer") }}
+        </form>
+
+        <p class="text-xs text-muted mt-5 text-center">Demo: <code class="font-semibold">admin</code> / <code class="font-semibold">admin123</code></p>
+    </div>
+
+</body>
+</html>
