@@ -1,4 +1,6 @@
-﻿# FleetFlow
+[![CI](https://github.com/fazilashoukatcloudops-tech/Devops-Cloud-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fazilashoukatcloudops-tech/Devops-Cloud-Lab/actions/workflows/ci.yml)
+
+# FleetFlow
 
 Truck Management Web App — Flask + PostgreSQL + Docker + AWS.
 
