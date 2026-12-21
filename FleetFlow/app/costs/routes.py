@@ -1,12 +1,13 @@
-﻿import csv
+import csv
 import io
 from datetime import date
 
-from flask import render_template, redirect, url_for, flash, Response
+from flask import Response, flash, redirect, render_template, url_for
 from sqlalchemy import func
 
 from app.extensions import db
-from app.models import Expense, Truck, Trip
+from app.models import Expense, Trip, Truck
+
 from . import costs_bp
 from .forms import ExpenseForm
 
@@ -51,9 +52,9 @@ def list_costs():
         while m <= 0:
             m += 12
             y -= 1
-        f, l = _month_bounds(y, m)
+        first, last = _month_bounds(y, m)
         total = db.session.query(func.coalesce(func.sum(Expense.amount), 0)) \
-            .filter(Expense.expense_date >= f, Expense.expense_date < l).scalar()
+            .filter(Expense.expense_date >= first, Expense.expense_date < last).scalar()
         months_labels.append(date(y, m, 1).strftime("%b"))
         months_data.append(float(total))
     monthly_chart = {"labels": months_labels, "data": months_data}

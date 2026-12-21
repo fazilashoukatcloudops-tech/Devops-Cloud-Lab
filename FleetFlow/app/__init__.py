@@ -1,8 +1,8 @@
-﻿from flask import Flask, jsonify, request, redirect, url_for
+﻿from flask import Flask, jsonify, redirect, request, url_for
 from flask_login import current_user
 
 from app.config import Config
-from app.extensions import db, migrate, csrf, login_manager
+from app.extensions import csrf, db, login_manager, migrate
 
 
 def create_app(config_class=Config):
@@ -25,9 +25,9 @@ def create_app(config_class=Config):
         return User.query.get(int(user_id))
 
     from app.auth import auth_bp
-    from app.fleet import fleet_bp
-    from app.dispatch import dispatch_bp
     from app.costs import costs_bp
+    from app.dispatch import dispatch_bp
+    from app.fleet import fleet_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(fleet_bp)

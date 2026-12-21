@@ -1,12 +1,14 @@
 ﻿from datetime import date, timedelta
-from flask import render_template, request, redirect, url_for, flash
+
+from flask import flash, redirect, render_template, request, url_for
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
-from app.models import Truck, Driver, Trip, Expense
+from app.models import Driver, Expense, Trip, Truck
+
 from . import fleet_bp
-from .forms import TruckForm, DriverForm
+from .forms import DriverForm, TruckForm
 
 
 @fleet_bp.get("/")

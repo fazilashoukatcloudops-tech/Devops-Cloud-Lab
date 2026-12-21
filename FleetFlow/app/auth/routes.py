@@ -1,7 +1,8 @@
-﻿from flask import render_template, redirect, url_for, flash, request
-from flask_login import login_user, logout_user, current_user
+﻿from flask import flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_user, logout_user
 
 from app.models import User
+
 from . import auth_bp
 from .forms import LoginForm
 

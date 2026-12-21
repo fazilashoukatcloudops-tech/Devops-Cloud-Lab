@@ -1,6 +1,6 @@
 ﻿from flask_wtf import FlaskForm
-from wtforms import StringField, FloatField, SelectField, SubmitField
-from wtforms.validators import DataRequired, Length, Optional, NumberRange
+from wtforms import FloatField, SelectField, StringField, SubmitField
+from wtforms.validators import DataRequired, Length, NumberRange, Optional
 
 
 class TripForm(FlaskForm):

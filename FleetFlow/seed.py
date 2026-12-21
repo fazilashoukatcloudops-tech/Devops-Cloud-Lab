@@ -1,7 +1,8 @@
 ﻿from datetime import date, timedelta
+
 from app import create_app
 from app.extensions import db
-from app.models import User, Truck, Driver, Trip, TripEvent, Expense
+from app.models import Driver, Expense, Trip, TripEvent, Truck, User
 
 app = create_app()
 

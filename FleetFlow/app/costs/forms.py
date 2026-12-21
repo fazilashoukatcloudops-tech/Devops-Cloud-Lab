@@ -1,5 +1,5 @@
 ﻿from flask_wtf import FlaskForm
-from wtforms import SelectField, FloatField, SubmitField
+from wtforms import FloatField, SelectField, SubmitField
 from wtforms.validators import DataRequired, NumberRange
 
 

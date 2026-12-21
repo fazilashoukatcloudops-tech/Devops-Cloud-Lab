@@ -1,10 +1,12 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Dashboard · FleetFlow{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 {% block page_subtitle %}Aaj ka fleet overview{% endblock %}
 
 {% block content %}
+{% include "partials/_flash.html" %}
+
 {# ---- KPI row ---- #}
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     {% for kpi in kpis %}

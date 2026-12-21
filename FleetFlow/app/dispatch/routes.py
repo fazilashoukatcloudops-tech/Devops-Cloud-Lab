@@ -1,7 +1,8 @@
-﻿from flask import render_template, request, redirect, url_for, flash
+﻿from flask import flash, redirect, render_template, request, url_for
 
 from app.extensions import db
-from app.models import Trip, Truck, Driver, TripEvent
+from app.models import Driver, Trip, TripEvent, Truck
+
 from . import dispatch_bp
 from .forms import TripForm
 
